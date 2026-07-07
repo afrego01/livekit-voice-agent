@@ -1883,7 +1883,7 @@ async def entrypoint(ctx: JobContext):
         language="es",
         voice=os.getenv("VOICE_ID"),
         sample_rate=44100,
-        pronunciation_dict_id="pdict_s8NvjVxviRrDg4KmfGTmNS",
+        pronunciation_dict_id="pdict_TTsEuT9fD3AU8zX2QP5pAB",
         speed=1.0,
         volume=1.0,
         emotion="neutral",
