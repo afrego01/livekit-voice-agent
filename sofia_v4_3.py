@@ -1880,7 +1880,7 @@ async def entrypoint(ctx: JobContext):
         api_key=os.getenv("CARTESIA_API_KEY_OBBI"),
         model="sonic-3.5",
         language="es",
-        voice=os.getenv("VOICE_ID"),
+        voice=os.getenv("VOICE_ID", "b4b8e2af-6139-466e-a93a-30c20d2e1fc5"),
         sample_rate=44100,
         pronunciation_dict_id="pdict_TTsEuT9fD3AU8zX2QP5pAB",
         speed=1.0,
