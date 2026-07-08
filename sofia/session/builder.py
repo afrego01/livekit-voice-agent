@@ -17,9 +17,9 @@ def crear_session(userdata: dict) -> AgentSession:
         voice=os.getenv("VOICE_ID", "b4b8e2af-6139-466e-a93a-30c20d2e1fc5"),
         sample_rate=44100,
         pronunciation_dict_id="pdict_TTsEuT9fD3AU8zX2QP5pAB",
-        speed=1.0,
+        speed=1.5,
         volume=1.0,
-        emotion="neutral",
+        emotion="calm",
         api_version="2026-03-01",
     )
 
@@ -93,8 +93,8 @@ def crear_session(userdata: dict) -> AgentSession:
                             "tlaquepaque",
                             "Tonalá",
                         ],
-                        "eager_eot_threshold": 0.7,
-                        "eot_threshold": 0.9,
+                        "eager_eot_threshold": 0.5,
+                        "eot_threshold": 0.6,
                     },
                 ),
                 inference.STT(
@@ -107,7 +107,7 @@ def crear_session(userdata: dict) -> AgentSession:
         llm=llm.FallbackAdapter(
             [
                 inference.LLM(
-                    model="openai/gpt-4.1-mini",
+                    model="openai/gpt-4.1",
                     extra_kwargs={"temperature": 0.3},
                 ),
                 inference.LLM(model="google/gemini-2.5-flash"),
@@ -120,9 +120,20 @@ def crear_session(userdata: dict) -> AgentSession:
 
         # ✅ Turn detection + Adaptive interruption
         turn_handling=TurnHandlingOptions(
-            turn_detection="stt",  # usa endpointing semántico de Flux
-            interruption={
-                "mode": "adaptive",  # activa adaptive interruption handling
+            turn_detection="stt", 
+            endpointing={
+                "mode": "fixed",
+                "min_delay": 0.1,
+                "max_delay": 2.0,
             },
+            interruption={
+                "mode": "adaptive",  
+                "min_duration": 0.4,
+                "min_words": 0,
+            },
+            preemptive_generation={
+                "enabled": True,
+                "preemptive_tts": True,
+            }
         ),
     )

@@ -27,6 +27,7 @@ async def end_call(context: RunContext) -> str:
                 "Despídete del cliente de forma cálida y natural. "
                 "Dale las gracias por comunicarse con Obbi y deséale un excelente día. "
                 "Habla con calma, sin apresurarte — como el cierre natural de una conversación."
+                "[SAY]: 'Muchas gracias [nombre del cliente] por comunicarte con Obbi, que tengas un excelente día.'. "
             )
         )
         await handle.wait_for_playout()

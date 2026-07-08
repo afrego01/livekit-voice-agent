@@ -52,16 +52,16 @@ async def generar_prospecto(
             "Pide al cliente que repita su número completo a 10 dígitos."
         )
 
-    confirmed = context.userdata.get("_celular_confirmado_prospecto")
-    if confirmed != celular_digits:
-        context.userdata["_celular_confirmado_prospecto"] = celular_digits
-        context.userdata["_prospecto_en_progreso"] = False
-        return (
-            f"CONFIRMAR ANTES DE REGISTRAR: Di al cliente exactamente: "
-            f"'{_folio_en_pares(celular_digits)} — ¿es correcto?'. "
-            f"Si el cliente confirma, vuelve a llamar generar_prospecto con los mismos datos. "
-            f"Si corrige el número, llama generar_prospecto con el número corregido."
-        )
+    # confirmed = context.userdata.get("_celular_confirmado_prospecto")
+    # if confirmed != celular_digits:
+    #     context.userdata["_celular_confirmado_prospecto"] = celular_digits
+    #     context.userdata["_prospecto_en_progreso"] = False
+    #     return (
+    #         f"CONFIRMAR ANTES DE REGISTRAR: Di al cliente exactamente: "
+    #         f"'{_folio_en_pares(celular_digits)} — ¿es correcto?'. "
+    #         f"Si el cliente confirma, vuelve a llamar generar_prospecto con los mismos datos. "
+    #         f"Si corrige el número, llama generar_prospecto con el número corregido."
+    #     )
     context.userdata.pop("_celular_confirmado_prospecto", None)
 
     if context.userdata.get("_prospecto_en_progreso"):
