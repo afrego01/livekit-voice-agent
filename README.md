@@ -20,7 +20,12 @@ livekit-voice-agent/
     │   ├── recepcionista.py
     │   ├── soporte.py
     │   ├── prospecto.py
-    │   └── informacion.py
+    │   ├── informacion.py
+    │   └── prompts/
+    │       ├── recepcionista.py
+    │       ├── soporte.py
+    │       ├── prospecto.py
+    │       └── informacion.py
     ├── tools/
     │   ├── common.py
     │   ├── transfer.py
@@ -42,7 +47,7 @@ livekit-voice-agent/
 
 El código no se dividió por dominio de negocio "puro" (una carpeta por agente con todo adentro) porque la mayoría de las herramientas (`end_call`, `transferencia_llamada_warm`, `generar_ticket_soporte_fuera_horario`, etc.) las usan 3 o 4 de los 4 agentes al mismo tiempo — separarlas por agente habría significado duplicar código o forzar una carpeta "compartida" enorme. En cambio, se usa una estructura híbrida:
 
-- **`agents/`** contiene solo lo que de verdad es específico de cada agente: su prompt (`instructions`), su lógica de construcción de contexto a partir de datos del cliente, y sus métodos de `handoff_to_*`.
+- **`agents/`** contiene solo lo que de verdad es específico de cada agente: su lógica de construcción de contexto a partir de datos del cliente, y sus métodos de `handoff_to_*`. El texto del prompt (`instructions`) en sí vive aparte, en `agents/prompts/`.
 - **`tools/`** y **`services/`** contienen lo que se comparte entre agentes.
 - **`session/`** contiene la plomería del ciclo de vida de la llamada — no es lógica de negocio de ningún agente, es la infraestructura que arma y sostiene la sesión completa.
 
@@ -88,6 +93,19 @@ Cada uno es una clase que hereda de `livekit.agents.Agent`. Contienen su `instru
 | `shared.py` | — | `_suppress_text_llm_node`: helper de `llm_node` que usan `AgenteSoporte`, `AgenteProspecto` e `AgenteInformacion` para no verbalizar texto en el mismo turno en que se dispara un handoff o transferencia. |
 
 **Ciclo de imports entre agentes**: los 4 agentes se hacen *handoff* entre sí (cada uno puede transferir a los otros tres), así que cada `handoff_to_*` importa la clase destino de forma diferida — `from sofia.agents.prospecto import AgenteProspecto` **dentro** del método, no al inicio del archivo. Esto evita un ciclo de imports real al momento de cargar el paquete.
+
+### `sofia/agents/prompts/` — el texto de los prompts, separado del código
+
+Cada agente tenía su `instructions` como un string gigante (3 000-11 000 caracteres) escrito inline dentro de `__init__`, mezclado con la lógica de armado de contexto (`cliente_ctx`, `zona_ctx`, etc.). Esto se partió en constantes dentro de `agents/prompts/<agente>.py`, y el archivo del agente solo las importa y concatena:
+
+| Archivo | Exporta | Uso |
+|---|---|---|
+| `prompts/recepcionista.py` | `INSTRUCTIONS_HEADER`, `SIP_BLOCK`, `INSTRUCTIONS_FOOTER` | `HEADER + sip_block + FOOTER`, donde `sip_block` es `SIP_BLOCK` solo si la llamada ya viene identificada por SIP. |
+| `prompts/soporte.py` | `INSTRUCTIONS_HEADER`, `INSTRUCTIONS_FOOTER` | `HEADER`, luego se intercala `cliente_ctx` / `zona_ctx` / `ticket_ctx`, y al final `FOOTER`. |
+| `prompts/informacion.py` | `INSTRUCTIONS_HEADER`, `INSTRUCTIONS_FOOTER` | Mismo patrón que `soporte.py`, con `cliente_ctx` en medio. |
+| `prompts/prospecto.py` | `INSTRUCTIONS_PROSPECTO` | No tiene contexto dinámico intercalado, así que es una sola constante completa. |
+
+Por qué separarlo: el prompt es contenido de negocio (lo que dice Sofia, sus reglas de conversación), no lógica de control — cambiarle una frase no debería requerir tocar un archivo que también define `__init__`, tools y `handoff_to_*`. Además, con textos de ese tamaño, tenerlos como constantes con nombre hace mucho más fácil ver en el diff de un PR *qué* cambió en el prompt sin que se pierda entre código.
 
 ---
 

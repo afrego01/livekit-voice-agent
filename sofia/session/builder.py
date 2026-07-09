@@ -17,7 +17,7 @@ def crear_session(userdata: dict) -> AgentSession:
         voice=os.getenv("VOICE_ID", "b4b8e2af-6139-466e-a93a-30c20d2e1fc5"),
         sample_rate=44100,
         pronunciation_dict_id="pdict_TTsEuT9fD3AU8zX2QP5pAB",
-        speed=1.5,
+        speed=1.2,
         volume=1.0,
         emotion="calm",
         api_version="2026-03-01",
