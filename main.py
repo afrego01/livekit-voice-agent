@@ -149,8 +149,8 @@ async def entrypoint(ctx: JobContext):
     # KEYBOARD_TYPING2 se reproduce mientras el agente "piensa" (procesa la respuesta).
     # Docs: https://docs.livekit.io/agents/build/audio/#background-audio
     background_audio = BackgroundAudioPlayer(
-        ambient_sound=AudioConfig(BuiltinAudioClip.OFFICE_AMBIENCE, volume=1.5),
-        thinking_sound=AudioConfig(BuiltinAudioClip.KEYBOARD_TYPING2, volume=0.8),
+        ambient_sound=AudioConfig(BuiltinAudioClip.OFFICE_AMBIENCE, volume=1),
+        thinking_sound=AudioConfig(BuiltinAudioClip.KEYBOARD_TYPING2, volume=0.2),
     )
     await background_audio.start(room=ctx.room, agent_session=session)
 
